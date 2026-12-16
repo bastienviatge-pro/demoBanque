@@ -24,6 +24,9 @@ export const rooms = [
       'Coffre-fort',
       'Bouteille d\'eau offerte',
     ],
+    view: false,
+    hasAirConditioning: true,
+    hasWorkspace: false,
   },
   {
     id: 'executive',
@@ -51,6 +54,9 @@ export const rooms = [
       'Peignoir et chaussons',
       'Service en chambre 24/7',
     ],
+    view: false,
+    hasAirConditioning: true,
+    hasWorkspace: true,
   },
   {
     id: 'presidentielle',
@@ -80,6 +86,9 @@ export const rooms = [
       'Conciergerie dédiée',
       'Petit-déjeuner inclus',
     ],
+    view: true,
+    hasAirConditioning: true,
+    hasWorkspace: false,
   },
 ]
 
