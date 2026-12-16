@@ -12,6 +12,17 @@ export default function HomePage() {
   const [checkIn, setCheckIn] = useState(todayPlus(7))
   const [checkOut, setCheckOut] = useState(todayPlus(8))
   const [guests, setGuests] = useState(2)
+  const [filterView, setFilterView] = useState(false)
+  const [filterAirConditioning, setFilterAirConditioning] = useState(false)
+  const [filterWorkspace, setFilterWorkspace] = useState(false)
+
+  const filteredRooms = rooms.filter((room) => {
+    if (room.maxGuests < guests) return false
+    if (filterView && !room.view) return false
+    if (filterAirConditioning && !room.hasAirConditioning) return false
+    if (filterWorkspace && !room.hasWorkspace) return false
+    return true
+  })
 
   return (
     <>
@@ -39,47 +50,84 @@ export default function HomePage() {
               const el = document.getElementById('rooms')
               el?.scrollIntoView({ behavior: 'smooth' })
             }}
-            className="mt-10 grid w-full max-w-3xl gap-3 rounded-2xl bg-white p-3 shadow-xl sm:grid-cols-[1fr_1fr_auto_auto]"
+            className="mt-10 w-full max-w-3xl rounded-2xl bg-white p-3 shadow-xl"
           >
-            <label className="flex flex-col rounded-lg px-4 py-2 hover:bg-cream">
-              <span className="text-xs font-medium text-slate-500">Arrivée</span>
-              <input
-                type="date"
-                value={checkIn}
-                onChange={(e) => setCheckIn(e.target.value)}
-                className="bg-transparent text-sm text-ink focus:outline-none"
-              />
-            </label>
-            <label className="flex flex-col rounded-lg px-4 py-2 hover:bg-cream">
-              <span className="text-xs font-medium text-slate-500">Départ</span>
-              <input
-                type="date"
-                value={checkOut}
-                onChange={(e) => setCheckOut(e.target.value)}
-                min={checkIn}
-                className="bg-transparent text-sm text-ink focus:outline-none"
-              />
-            </label>
-            <label className="flex flex-col rounded-lg px-4 py-2 hover:bg-cream">
-              <span className="text-xs font-medium text-slate-500">Voyageurs</span>
-              <select
-                value={guests}
-                onChange={(e) => setGuests(Number(e.target.value))}
-                className="bg-transparent text-sm text-ink focus:outline-none"
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto]">
+              <label className="flex flex-col rounded-lg px-4 py-2 hover:bg-cream">
+                <span className="text-xs font-medium text-slate-500">Arrivée</span>
+                <input
+                  type="date"
+                  value={checkIn}
+                  onChange={(e) => setCheckIn(e.target.value)}
+                  className="bg-transparent text-sm text-ink focus:outline-none"
+                />
+              </label>
+              <label className="flex flex-col rounded-lg px-4 py-2 hover:bg-cream">
+                <span className="text-xs font-medium text-slate-500">Départ</span>
+                <input
+                  type="date"
+                  value={checkOut}
+                  onChange={(e) => setCheckOut(e.target.value)}
+                  min={checkIn}
+                  className="bg-transparent text-sm text-ink focus:outline-none"
+                />
+              </label>
+              <label className="flex flex-col rounded-lg px-4 py-2 hover:bg-cream">
+                <span className="text-xs font-medium text-slate-500">Voyageurs</span>
+                <select
+                  value={guests}
+                  onChange={(e) => setGuests(Number(e.target.value))}
+                  className="bg-transparent text-sm text-ink focus:outline-none"
+                >
+                  {[1, 2, 3, 4].map((n) => (
+                    <option key={n} value={n}>
+                      {n} personne{n > 1 ? 's' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="submit"
+                className="rounded-lg bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-700"
               >
-                {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n}>
-                    {n} personne{n > 1 ? 's' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="submit"
-              className="rounded-lg bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-700"
-            >
-              Rechercher
-            </button>
+                Rechercher
+              </button>
+            </div>
+
+            <div className="mt-3 border-t border-slate-100 px-4 pt-3">
+              <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                Filtres avancés
+              </p>
+              <div className="mt-2 flex flex-wrap gap-4">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    checked={filterView}
+                    onChange={(e) => setFilterView(e.target.checked)}
+                    className="accent-ink h-4 w-4 rounded"
+                  />
+                  Vue
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    checked={filterAirConditioning}
+                    onChange={(e) => setFilterAirConditioning(e.target.checked)}
+                    className="accent-ink h-4 w-4 rounded"
+                  />
+                  Climatisation
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    checked={filterWorkspace}
+                    onChange={(e) => setFilterWorkspace(e.target.checked)}
+                    className="accent-ink h-4 w-4 rounded"
+                  />
+                  Espace travail
+                </label>
+              </div>
+            </div>
           </form>
         </div>
       </section>
@@ -89,7 +137,7 @@ export default function HomePage() {
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-gold">Nos chambres</p>
             <h2 className="mt-2 text-3xl font-semibold text-ink">
-              {rooms.length} chambres disponibles
+              {filteredRooms.length} chambre{filteredRooms.length !== 1 ? 's' : ''} disponible{filteredRooms.length !== 1 ? 's' : ''}
             </h2>
           </div>
           <p className="hidden text-sm text-slate-500 sm:block">
@@ -97,11 +145,17 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {rooms.map((room) => (
-            <RoomCard key={room.id} room={room} />
-          ))}
-        </div>
+        {filteredRooms.length === 0 ? (
+          <p className="mt-16 text-center text-slate-500">
+            Aucune chambre ne correspond à vos critères
+          </p>
+        ) : (
+          <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {filteredRooms.map((room) => (
+              <RoomCard key={room.id} room={room} />
+            ))}
+          </div>
+        )}
       </section>
     </>
   )
